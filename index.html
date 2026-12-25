@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Chặn mọi yêu cầu gửi dữ liệu từ trang: nội dung người dùng nhập không thể rời khỏi trình duyệt. -->
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none'">
+  <title>QR Code Generator – Công cụ tạo mã QR đa năng</title>
+  <meta name="description" content="Tạo mã QR miễn phí cho website, Wi-Fi, danh thiếp, sự kiện, tài liệu… Tùy chỉnh màu sắc, logo, khung; tạo hàng loạt từ Excel. Chạy ngay trên trình duyệt, không cần đăng nhập.">
+  <meta name="theme-color" content="#0b4fc4">
+  <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Chuyển đến nội dung chính</a>
+
+  <header class="top">
+    <div class="wrap top-in">
+      <a class="brand" href="#tao-ma" aria-label="QR Code Generator, trang tạo mã">
+        <img src="assets/icons/favicon.svg" width="40" height="40" alt="">
+        <span><b>QR Code Generator</b><small>Công cụ tạo mã QR đa năng</small></span>
+      </a>
+      <nav class="nav" aria-label="Chức năng">
+        <a href="#tao-ma"><span data-icon="scan-line" data-size="18"></span>Tạo mã QR</a>
+        <a href="#hang-loat"><span data-icon="layers" data-size="18"></span>Tạo hàng loạt</a>
+        <a href="#lich-su"><span data-icon="history" data-size="18"></span>Lịch sử</a>
+        <a href="#huong-dan"><span data-icon="circle-question-mark" data-size="18"></span>Hướng dẫn</a>
+        <a href="#gioi-thieu"><span data-icon="info" data-size="18"></span>Giới thiệu</a>
+      </nav>
+    </div>
+  </header>
+
+  <noscript><p class="wrap notice bad">Phần mềm cần JavaScript để tạo mã QR. Hãy bật JavaScript rồi tải lại trang.</p></noscript>
+
+  <main id="main" class="wrap">
+
+    <!-- ================= TẠO MÃ ================= -->
+    <section class="view" id="view-tao-ma">
+      <h1 class="sr">Tạo mã QR</h1>
+      <div class="bench">
+
+        <div class="sheet area-data">
+          <h2>Bạn muốn tạo mã cho nội dung gì?</h2>
+          <div class="types" id="types" role="radiogroup" aria-label="Loại mã QR"></div>
+          <form id="data-form" class="fields" autocomplete="off" novalidate></form>
+          <p class="note" id="type-note" hidden></p>
+        </div>
+
+        <aside class="stage area-preview" id="stage" aria-label="Xem trước">
+          <div class="finder" id="finder">
+            <i></i><i></i><i></i><i></i>
+            <button type="button" id="preview" class="preview" title="Phóng to thành phẩm" aria-label="Phóng to thành phẩm"></button>
+          </div>
+          <p class="scan" id="scan" role="status" aria-live="polite"></p>
+          <ul class="alerts" id="alerts"></ul>
+
+          <div class="out">
+            <div class="out-row">
+              <div class="field">
+                <label for="out-size">Kích thước (bề ngang)</label>
+                <select id="out-size">
+                  <option value="256">256 px</option>
+                  <option value="512">512 px</option>
+                  <option value="1024" selected>1024 px</option>
+                  <option value="2048">2048 px</option>
+                  <option value="custom">Tùy chỉnh…</option>
+                </select>
+              </div>
+              <div class="field" id="out-custom-wrap" hidden>
+                <label for="out-custom">Số px (128–4096)</label>
+                <input id="out-custom" type="number" min="128" max="4096" step="1" value="800" inputmode="numeric">
+              </div>
+              <div class="field grow">
+                <label for="out-name">Tên tệp</label>
+                <input id="out-name" type="text" maxlength="80" spellcheck="false">
+              </div>
+            </div>
+            <button type="button" class="btn main" data-dl="png"><span data-icon="download"></span><span>Tải PNG</span></button>
+            <div class="out-more">
+              <button type="button" class="btn" data-dl="svg" title="Định dạng vector, phù hợp in ấn và phóng to">Tải SVG</button>
+              <button type="button" class="btn" data-dl="jpeg" title="Phù hợp chia sẻ và chèn vào tài liệu">Tải JPEG</button>
+              <button type="button" class="btn" data-dl="pdf" title="Tài liệu để in">Tải PDF</button>
+            </div>
+            <details class="pdf-opt">
+              <summary>Tùy chọn trang in PDF</summary>
+              <div class="out-row">
+                <div class="field"><label for="pdf-page">Khổ giấy</label>
+                  <select id="pdf-page"><option value="a4">A4</option><option value="a5">A5</option><option value="letter">Letter</option><option value="fit">Vừa khít mã</option></select></div>
+                <div class="field"><label for="pdf-cm">Bề ngang khi in (cm)</label>
+                  <input id="pdf-cm" type="number" min="2" max="100" step="0.5" value="8" inputmode="decimal"></div>
+              </div>
+            </details>
+            <div class="out-tools">
+              <button type="button" class="btn ghost sm" id="btn-copy"><span data-icon="copy" data-size="16"></span>Sao chép ảnh</button>
+              <button type="button" class="btn ghost sm" id="btn-save"><span data-icon="save" data-size="16"></span>Lưu vào lịch sử</button>
+              <button type="button" class="btn ghost sm" id="btn-clear"><span data-icon="eraser" data-size="16"></span>Làm mới nội dung</button>
+              <button type="button" class="btn ghost sm" id="btn-reset"><span data-icon="rotate-ccw" data-size="16"></span>Đặt lại kiểu dáng</button>
+            </div>
+          </div>
+          <dl class="facts" id="facts"></dl>
+        </aside>
+
+        <div class="sheet area-design">
+          <h2>Tùy chỉnh hình thức</h2>
+          <div class="tabs" role="tablist" aria-label="Nhóm tùy chỉnh">
+            <button type="button" role="tab" id="tab-color" aria-controls="p-color" aria-selected="true"><span data-icon="palette" data-size="18"></span>Màu sắc</button>
+            <button type="button" role="tab" id="tab-shape" aria-controls="p-shape" aria-selected="false" tabindex="-1"><span data-icon="shapes" data-size="18"></span>Kiểu dáng</button>
+            <button type="button" role="tab" id="tab-logo" aria-controls="p-logo" aria-selected="false" tabindex="-1"><span data-icon="image" data-size="18"></span>Logo</button>
+            <button type="button" role="tab" id="tab-frame" aria-controls="p-frame" aria-selected="false" tabindex="-1"><span data-icon="frame" data-size="18"></span>Khung, chữ</button>
+            <button type="button" role="tab" id="tab-quality" aria-controls="p-quality" aria-selected="false" tabindex="-1"><span data-icon="shield-check" data-size="18"></span>Độ bền</button>
+          </div>
+
+          <div class="panel" id="p-color" role="tabpanel" aria-labelledby="tab-color">
+            <h3>Mẫu màu có sẵn</h3>
+            <div class="swatches" id="presets"></div>
+            <div class="grid2">
+              <div data-color="fg" data-label="Màu điểm QR"></div>
+              <div data-color="bg" data-label="Màu nền"></div>
+            </div>
+            <label class="check"><input type="checkbox" data-bool="transparent"> Nền trong suốt (PNG, SVG)</label>
+            <label class="check"><input type="checkbox" data-bool="eyeColors"> Dùng màu riêng cho ba góc định vị</label>
+            <div class="grid2" id="eye-colors" hidden>
+              <div data-color="eyeFrameColor" data-label="Viền góc"></div>
+              <div data-color="eyeBallColor" data-label="Tâm góc"></div>
+            </div>
+            <div class="contrast" id="contrast"></div>
+          </div>
+
+          <div class="panel" id="p-shape" role="tabpanel" aria-labelledby="tab-shape" hidden>
+            <h3 id="h-dot">Kiểu điểm</h3>
+            <div class="shapes" data-choice="dot" role="radiogroup" aria-labelledby="h-dot"></div>
+            <div class="field range" id="dot-scale-wrap">
+              <label for="dot-scale">Độ lớn của điểm <output id="dot-scale-out"></output></label>
+              <input type="range" id="dot-scale" min="0.7" max="1" step="0.05">
+            </div>
+            <h3 id="h-ef">Viền góc định vị</h3>
+            <div class="shapes" data-choice="eyeFrame" role="radiogroup" aria-labelledby="h-ef"></div>
+            <p class="help">“Vuông” và “Bo nhẹ” dễ đọc nhất, kể cả với máy quét đời cũ.</p>
+            <h3 id="h-eb">Tâm góc định vị</h3>
+            <div class="shapes" data-choice="eyeBall" role="radiogroup" aria-labelledby="h-eb"></div>
+          </div>
+
+          <div class="panel" id="p-logo" role="tabpanel" aria-labelledby="tab-logo" hidden>
+            <div class="drop" id="logo-drop">
+              <img id="logo-img" alt="Logo đã chọn" hidden>
+              <div>
+                <label class="btn" for="logo-file"><span data-icon="upload" data-size="18"></span>Chọn ảnh logo</label>
+                <input type="file" id="logo-file" class="sr" accept="image/png,image/jpeg,image/svg+xml,image/webp,image/gif">
+                <p>hoặc kéo ảnh vào đây. PNG, JPG, SVG, WebP, tối đa 10 MB.</p>
+              </div>
+              <button type="button" class="btn ghost sm" id="logo-remove" hidden><span data-icon="trash-2" data-size="16"></span>Xóa logo</button>
+            </div>
+            <fieldset id="logo-opts" disabled>
+              <label class="check"><input type="checkbox" data-bool="logoOn"> Hiện logo ở giữa mã</label>
+              <div class="grid2">
+                <div class="field range"><label for="logo-size">Kích thước logo <output id="logo-size-out"></output></label>
+                  <input type="range" id="logo-size" min="0.1" max="0.3" step="0.02"></div>
+                <div class="field"><label for="logo-shape">Hình dạng vùng logo</label>
+                  <select id="logo-shape"><option value="square">Vuông (giữ nguyên ảnh)</option><option value="circle">Tròn (cắt ảnh)</option></select></div>
+              </div>
+              <div class="meter" id="logo-meter" hidden></div>
+            </fieldset>
+          </div>
+
+          <div class="panel" id="p-frame" role="tabpanel" aria-labelledby="tab-frame" hidden>
+            <h3 id="h-fr">Mẫu khung</h3>
+            <div class="frames" id="frames" role="radiogroup" aria-labelledby="h-fr"></div>
+            <div class="grid2">
+              <div class="field"><label for="text-top">Dòng chữ phía trên</label><input type="text" id="text-top" maxlength="60" placeholder="Không bắt buộc"></div>
+              <div class="field"><label for="text-bottom">Dòng chữ phía dưới</label><input type="text" id="text-bottom" maxlength="60" placeholder="Ví dụ: Quét mã tại đây" list="captions"></div>
+              <datalist id="captions"></datalist>
+              <div class="field"><label for="frame-font">Kiểu chữ</label>
+                <select id="frame-font">
+                  <option value="beviet">Be Vietnam Pro (đậm)</option><option value="beviet-reg">Be Vietnam Pro (thường)</option><option value="montserrat">Montserrat</option>
+                  <option value="baloo">Baloo 2 (tròn, thân thiện)</option><option value="oswald">Oswald (cao, gọn)</option><option value="lora">Lora (có chân)</option><option value="pacifico">Pacifico (viết tay)</option>
+                </select></div>
+              <div class="field range"><label for="text-size">Cỡ chữ <output id="text-size-out"></output></label><input type="range" id="text-size" min="0.6" max="1.6" step="0.1"></div>
+              <div data-color="frameColor" data-label="Màu khung"></div>
+              <div data-color="textColor" data-label="Màu chữ" id="text-color"></div>
+            </div>
+            <label class="check"><input type="checkbox" data-bool="textAuto"> Tự chọn màu chữ dễ đọc nhất</label>
+            <label class="check"><input type="checkbox" data-bool="upper"> Viết hoa toàn bộ</label>
+          </div>
+
+          <div class="panel" id="p-quality" role="tabpanel" aria-labelledby="tab-quality" hidden>
+            <h3 id="h-ec">Mức sửa lỗi</h3>
+            <p class="help">Mức càng cao, mã càng chịu được bẩn, rách hoặc bị logo che, nhưng các điểm sẽ dày hơn.</p>
+            <div class="levels" id="levels" role="radiogroup" aria-labelledby="h-ec"></div>
+            <div class="field range"><label for="quiet">Vùng trống quanh mã <output id="quiet-out"></output></label>
+              <input type="range" id="quiet" min="4" max="10" step="1"></div>
+            <p class="help">Chuẩn QR yêu cầu ít nhất 4 ô trống. Phần mềm không cho đặt thấp hơn để mã luôn quét được.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= HÀNG LOẠT ================= -->
+    <section class="view" id="view-hang-loat" hidden>
+      <div class="head"><h1>Tạo mã QR hàng loạt</h1>
+        <p>Mỗi dòng dữ liệu thành một mã QR. Dán từ Excel, tải tệp lên hoặc gõ trực tiếp, tối đa 1.000 mã mỗi lần.</p></div>
+      <div class="sheet" id="batch-drop">
+        <div class="bar">
+          <div class="field"><label for="batch-type">Loại mã QR</label><select id="batch-type"></select></div>
+          <label class="btn" for="batch-file"><span data-icon="file-spreadsheet" data-size="18"></span>Tải tệp Excel / CSV lên</label>
+          <input type="file" id="batch-file" class="sr" accept=".xlsx,.xlsm,.xls,.csv,.tsv,.txt">
+          <button type="button" class="btn ghost" id="batch-template"><span data-icon="download" data-size="18"></span>Tệp Excel mẫu</button>
+          <button type="button" class="btn ghost" id="batch-sample">Điền ví dụ</button>
+        </div>
+        <div class="field" id="batch-sheet-row" hidden><label for="batch-sheet">Trang tính</label><select id="batch-sheet"></select></div>
+        <div class="field">
+          <label for="batch-text">Dữ liệu (mỗi dòng một mã)</label>
+          <textarea id="batch-text" rows="9" spellcheck="false" wrap="off" placeholder="https://drive.google.com/bai-1&#10;https://drive.google.com/bai-2&#10;&#10;Hoặc sao chép nhiều cột trong Excel rồi dán vào đây. Cũng có thể kéo thả tệp."></textarea>
+        </div>
+        <div id="batch-map-wrap" hidden>
+          <h3>Cột nào chứa dữ liệu nào?</h3>
+          <label class="check"><input type="checkbox" id="batch-header"> Dòng đầu tiên là tiêu đề cột</label>
+          <div class="grid3" id="batch-map"></div>
+        </div>
+        <p class="notice warn" id="batch-zero" hidden><span id="batch-zero-text"></span> <button type="button" class="link">Thêm số 0 vào đầu</button></p>
+        <div class="grid3 opts">
+          <div class="field"><label for="batch-naming">Đặt tên tệp</label>
+            <select id="batch-naming"><option value="both">Số thứ tự + tên (01-Bai-1)</option><option value="name">Theo tên (Bai-1)</option><option value="data">Theo dữ liệu</option><option value="number">Theo số thứ tự (QR-01)</option></select></div>
+          <label class="check"><input type="checkbox" id="batch-caption" checked> In tên của mã ngay bên dưới mã QR</label>
+          <p class="help">Màu sắc, kiểu dáng, logo và khung lấy theo thiết kế ở mục <a href="#tao-ma">Tạo mã QR</a>.</p>
+        </div>
+        <div class="bar run">
+          <button type="button" class="btn main" id="batch-run" disabled><span data-icon="layers"></span><span>Tạo mã QR</span></button>
+          <button type="button" class="btn ghost" id="batch-clear"><span data-icon="eraser" data-size="18"></span>Xóa dữ liệu</button>
+          <span id="batch-summary" role="status"></span>
+        </div>
+        <div id="batch-progress" class="progress" hidden><span id="batch-progress-text"></span><progress></progress><button type="button" class="link" id="batch-stop">Dừng</button></div>
+        <div class="errors" id="batch-errors" hidden>
+          <h3 id="batch-errors-title"></h3>
+          <p>Các dòng khác vẫn được tạo bình thường. Bấm vào số dòng để sửa ngay trong ô dữ liệu.</p>
+          <ul id="batch-errors-list"></ul>
+        </div>
+      </div>
+
+      <div id="batch-result" hidden>
+        <div class="bar out-batch" id="batch-out">
+          <h2 id="batch-count"></h2>
+          <div class="field"><label for="batch-format">Định dạng</label><select id="batch-format"><option value="png">PNG</option><option value="svg">SVG</option><option value="jpeg">JPEG</option><option value="pdf">PDF</option></select></div>
+          <div class="field"><label for="batch-size">Kích thước</label><select id="batch-size"><option value="256">256 px</option><option value="512">512 px</option><option value="1024" selected>1024 px</option><option value="2048">2048 px</option></select></div>
+          <button type="button" class="btn main" id="batch-zip"><span data-icon="file-archive"></span><span>Tải tất cả (ZIP)</span></button>
+          <div class="field"><label for="batch-cols">Số mã mỗi hàng</label><select id="batch-cols"><option>2</option><option selected>3</option><option>4</option><option>5</option></select></div>
+          <button type="button" class="btn" id="batch-pdf"><span data-icon="printer" data-size="18"></span>PDF in A4</button>
+        </div>
+        <ul class="bgrid" id="batch-grid"></ul>
+      </div>
+    </section>
+
+    <!-- ================= LỊCH SỬ ================= -->
+    <section class="view" id="view-lich-su" hidden>
+      <div class="head"><h1>Lịch sử mã QR</h1>
+        <p>Mã được lưu khi bạn tải xuống, sao chép hoặc bấm “Lưu vào lịch sử”. Dữ liệu chỉ nằm trong trình duyệt này, kể cả mật khẩu Wi-Fi; hãy tắt lưu nếu dùng máy chung.</p></div>
+      <div class="bar">
+        <label class="check switch"><input type="checkbox" id="hist-on"> Lưu lịch sử</label>
+        <div class="field grow"><label for="hist-find" class="sr">Tìm trong lịch sử</label><input type="search" id="hist-find" placeholder="Tìm theo tên hoặc nội dung"></div>
+        <div class="field"><label for="hist-format" class="sr">Định dạng khi tải lại</label><select id="hist-format"><option value="png">Tải lại dạng PNG</option><option value="svg">Tải lại dạng SVG</option><option value="jpeg">Tải lại dạng JPEG</option><option value="pdf">Tải lại dạng PDF</option></select></div>
+        <button type="button" class="btn ghost danger" id="hist-clear"><span data-icon="trash-2" data-size="18"></span>Xóa toàn bộ</button>
+      </div>
+      <ul class="hist" id="hist-list"></ul>
+      <div class="empty" id="hist-empty" hidden></div>
+    </section>
+
+    <!-- ================= HƯỚNG DẪN ================= -->
+    <section class="view prose" id="view-huong-dan" hidden>
+      <h1>Hướng dẫn sử dụng</h1>
+      <h2>Tạo một mã QR</h2>
+      <ol>
+        <li>Chọn loại nội dung (Website, Wi-Fi, Danh thiếp…) rồi điền biểu mẫu. Mã hiện ngay ở khung xem trước.</li>
+        <li>Tùy chỉnh màu sắc, kiểu dáng, logo và khung nếu muốn.</li>
+        <li>Chờ dòng “Đã quét thử” chuyển sang màu xanh. Phần mềm vừa đọc lại mã và nội dung khớp với những gì bạn nhập.</li>
+        <li>Chọn kích thước rồi bấm nút tải. Bấm vào hình mã để phóng to trước khi tải.</li>
+      </ol>
+      <h2>Tạo hàng loạt từ Excel</h2>
+      <ol>
+        <li>Vào <a href="#hang-loat">Tạo hàng loạt</a>, chọn loại mã và tải “Tệp Excel mẫu” nếu chưa có danh sách.</li>
+        <li>Tải tệp lên, hoặc bôi đen các ô trong Excel, sao chép rồi dán vào ô dữ liệu.</li>
+        <li>Kiểm tra phần ghép cột. Cột “Tên / nhãn” dùng để đặt tên tệp và in dưới mã.</li>
+        <li>Bấm “Tạo mã QR”. Dòng lỗi được liệt kê riêng, các dòng đúng vẫn được tạo.</li>
+        <li>Tải tệp ZIP, hoặc “PDF in A4” để in rồi cắt theo đường kẻ.</li>
+      </ol>
+      <h2>Chọn định dạng nào?</h2>
+      <table>
+        <thead><tr><th>Định dạng</th><th>Dùng khi</th></tr></thead>
+        <tbody>
+          <tr><td>PNG</td><td>Đăng lên mạng, chèn vào Word, PowerPoint. Giữ được nền trong suốt.</td></tr>
+          <tr><td>SVG</td><td>In khổ lớn, gửi xưởng in, chỉnh sửa trong Illustrator hoặc Inkscape.</td></tr>
+          <tr><td>JPEG</td><td>Gửi qua Zalo, email hoặc hệ thống không nhận PNG.</td></tr>
+          <tr><td>PDF</td><td>In ngay với kích thước chính xác theo cm.</td></tr>
+        </tbody>
+      </table>
+      <h2>Để mã luôn dễ quét</h2>
+      <ul>
+        <li>Điểm QR đậm trên nền sáng. Tránh vàng, cam nhạt hoặc xanh nhạt trên nền trắng.</li>
+        <li>In rộng ít nhất 2 cm khi quét gần. Mã treo tường nên rộng bằng 1/10 khoảng cách đứng quét: đứng cách 2 m thì in khoảng 20 cm.</li>
+        <li>Nội dung càng ngắn, mã càng thoáng. Với văn bản dài, hãy đưa lên Google Drive rồi tạo mã từ đường dẫn.</li>
+        <li>Khi dùng logo, để mức sửa lỗi “Tự động”.</li>
+        <li>Luôn quét thử bằng điện thoại trước khi in số lượng lớn.</li>
+      </ul>
+      <h2>Câu hỏi thường gặp</h2>
+      <h3>Mã QR có hết hạn không?</h3>
+      <p>Không. Nội dung nằm trực tiếp trong mã. Tuy vậy, nếu trang web hoặc tài liệu đích bị xóa thì mã sẽ dẫn đến trang lỗi.</p>
+      <h3>Có sửa được nội dung sau khi in không?</h3>
+      <p>Không, bạn cần tạo mã mới. Nếu nội dung hay thay đổi, hãy tạo mã trỏ tới một tài liệu trực tuyến rồi chỉ sửa tài liệu đó.</p>
+      <h3>Vì sao nút Tải bị mờ?</h3>
+      <p>Biểu mẫu còn trống hoặc có ô chưa đúng. Hãy xem dòng chữ đỏ dưới ô nhập.</p>
+    </section>
+
+    <!-- ================= GIỚI THIỆU ================= -->
+    <section class="view prose" id="view-gioi-thieu" hidden>
+      <h1>Giới thiệu phần mềm</h1>
+      <p>QR Code Generator là công cụ tạo mã QR miễn phí dành cho giáo viên, học sinh, nhân viên văn phòng và mọi người. Phần mềm tạo 13 loại mã, tùy chỉnh hình thức, tạo hàng loạt từ Excel và xuất PNG, SVG, JPEG, PDF.</p>
+      <h2>Quyền riêng tư</h2>
+      <ul>
+        <li>Mọi xử lý diễn ra trên trình duyệt. Không có máy chủ, tài khoản hay công cụ theo dõi.</li>
+        <li>Trang được cấu hình để trình duyệt chặn các kết nối gửi dữ liệu từ mã lệnh của trang.</li>
+        <li>Lịch sử chỉ lưu trên thiết bị của bạn và có thể tắt hoặc xóa bất cứ lúc nào.</li>
+      </ul>
+      <h2>Thư viện mã nguồn mở</h2>
+      <table>
+        <thead><tr><th>Thư viện</th><th>Vai trò</th><th>Giấy phép</th></tr></thead>
+        <tbody>
+          <tr><td><a href="https://github.com/kazuhikoarase/qrcode-generator" rel="noopener" target="_blank">qrcode-generator 2.0.4</a></td><td>Mã hóa QR theo chuẩn</td><td>MIT</td></tr>
+          <tr><td><a href="https://github.com/cozmo/jsQR" rel="noopener" target="_blank">jsQR 1.4.0</a></td><td>Quét thử mã</td><td>Apache 2.0</td></tr>
+          <tr><td><a href="https://sheetjs.com" rel="noopener" target="_blank">SheetJS CE 0.20.3</a></td><td>Đọc và ghi Excel</td><td>Apache 2.0</td></tr>
+          <tr><td><a href="https://stuk.github.io/jszip/" rel="noopener" target="_blank">JSZip 3.10.2</a></td><td>Đóng gói ZIP</td><td>MIT</td></tr>
+          <tr><td><a href="https://github.com/parallax/jsPDF" rel="noopener" target="_blank">jsPDF 4.2.1</a></td><td>Xuất PDF</td><td>MIT</td></tr>
+          <tr><td><a href="https://lucide.dev" rel="noopener" target="_blank">Lucide</a></td><td>Biểu tượng</td><td>ISC</td></tr>
+          <tr><td>Be Vietnam Pro, Montserrat, Baloo 2, Oswald, Lora, Pacifico</td><td>Phông chữ</td><td>SIL OFL 1.1</td></tr>
+        </tbody>
+      </table>
+      <p>Phiên bản 1.0.0. Mã nguồn phát hành theo giấy phép MIT. “QR Code” là nhãn hiệu đã đăng ký của DENSO WAVE INCORPORATED.</p>
+    </section>
+  </main>
+
+  <footer class="foot"><div class="wrap">Dữ liệu của bạn được xử lý ngay trên trình duyệt, không gửi đi đâu cả.</div></footer>
+
+  <!-- Thanh nhanh trên điện thoại, hiện khi khung xem trước nằm ngoài màn hình -->
+  <div class="dock" id="dock" hidden>
+    <button type="button" class="dock-thumb" id="dock-thumb" aria-label="Về khung xem trước"></button>
+    <span id="dock-text"></span>
+    <button type="button" class="btn main" id="dock-dl" data-dl="png"><span data-icon="download"></span><span>Tải PNG</span></button>
+  </div>
+
+  <dialog class="dlg dlg-zoom" id="zoom" aria-labelledby="zoom-title">
+    <div class="zoom-head"><h2 id="zoom-title"></h2><button type="button" class="btn ghost sm" id="zoom-close" aria-label="Đóng"><span data-icon="x"></span></button></div>
+    <div class="zoom-box" id="zoom-box"></div>
+    <div class="zoom-ctl">
+      <label for="zoom-range">Phóng to <output id="zoom-out"></output></label>
+      <input type="range" id="zoom-range" min="10" max="400" step="5">
+      <button type="button" class="btn sm" id="zoom-fit">Vừa khung</button>
+      <button type="button" class="btn sm" id="zoom-100">100%</button>
+      <span id="zoom-info"></span>
+    </div>
+    <details class="zoom-data"><summary>Nội dung nằm trong mã</summary><pre id="zoom-data"></pre></details>
+  </dialog>
+
+  <div id="toasts" class="toasts"></div>
+
+  <script src="js/icons.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/libs.js"></script>
+  <script src="js/data-types.js"></script>
+  <script src="js/qr-generator.js"></script>
+  <script src="js/qr-customizer.js"></script>
+  <script src="js/export.js"></script>
+  <script src="js/history.js"></script>
+  <script src="js/batch-generator.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
